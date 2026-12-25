@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Pengurusan Sekolah - SMIDB</title>
+    <!-- Tetapan PWA / Web App untuk Telefon & PC -->
+    <meta name="theme-color" content="#0f2942">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Portal SMIDB">
+    <meta name="mobile-web-app-capable" content="yes">
+    <!-- Ikon & Lencana Sekolah untuk PWA -->
+    <link rel="icon" type="image/jpeg" href="https://iili.io/LXdAHYg8.jpg">
+    <link rel="shortcut icon" type="image/jpeg" href="https://iili.io/LXdAHYg8.jpg">
+    <link rel="apple-touch-icon" sizes="180x180" href="https://iili.io/LXdAHYg8.jpg">
+    <link id="pwa-manifest" rel="manifest">
+    <!-- Memuatkan Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuatkan Fon Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        .system-card {
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .system-card:hover {
+            transform: translateY(-4px);
+        }
+        /* Skrol halus */
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex bg-[#f1f5f9]">
+
+    <!-- ========================================================= -->
+    <!-- SKRIN LOG MASUK (PASSWORD GATE)                           -->
+    <!-- ========================================================= -->
+    <div id="login-screen" class="fixed inset-0 z-[100] bg-gradient-to-br from-[#0a192f] via-[#0f2942] to-[#112d4e] flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 text-center border border-white/20">
+            <div class="w-20 h-20 bg-slate-50 rounded-2xl p-2 shadow-sm flex items-center justify-center mx-auto mb-5 border border-slate-100">
+                <img src="https://iili.io/LXdAHYg8.jpg" alt="Logo SMIDB" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://placehold.co/80x80/0f2942/ffffff?text=SMIDB';">
+            </div>
+            <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Akses Portal SMIDB</h2>
+            <p class="text-xs text-slate-500 mt-1.5 mb-6">Sila masukkan kata laluan untuk mengakses Portal Pengurusan Sekolah.</p>
+
+            <form onsubmit="checkPassword(event)" class="space-y-4 text-left">
+                <div>
+                    <label for="portal-password" class="block text-xs font-semibold text-slate-700 mb-1.5">Kata Laluan</label>
+                    <input type="password" id="portal-password" required placeholder="Masukkan kata laluan..." class="w-full px-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0f2942] focus:bg-white transition">
+                </div>
+                <p id="login-error" class="text-xs font-medium text-red-600 hidden flex items-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+                    <span>Kata laluan tidak tepat. Sila cuba lagi.</span>
+                </p>
+                <button type="submit" class="w-full py-3 rounded-xl bg-[#0f2942] hover:bg-[#163a5c] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                    <span>Log Masuk</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- SIDEBAR NAVIGASI (Kiri - Biru Gelap)                      -->
+    <!-- ========================================================= -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden backdrop-blur-sm"></div>
+
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-[#0f2942] text-white flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shrink-0 shadow-xl">
+        <div>
+            <!-- Logo & Nama Sekolah -->
+            <div class="p-6 flex flex-col items-center text-center border-b border-white/10">
+                <div class="w-16 h-16 bg-white rounded-2xl p-1.5 shadow-md flex items-center justify-center mb-3 overflow-hidden">
+                    <img src="https://iili.io/LXdAHYg8.jpg" alt="Logo SMIDB" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://placehold.co/80x80/0f2942/ffffff?text=SMIDB';">
+                </div>
+                <h2 class="text-sm font-bold tracking-tight leading-snug text-white">SM Islam Darul Bayan</h2>
+                <p class="text-[11px] text-sky-200/80 mt-0.5">Portal Digital &bull; Sesi 2027</p>
+            </div>
+
+            <!-- Menu Navigasi -->
+            <nav class="p-4 space-y-1.5">
+                <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-sky-300/60 mb-2">Portal Utama</p>
+                
+                <a href="#utama" onclick="closeSidebarOnMobile()" class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl bg-amber-100 text-[#0f2942] font-semibold text-sm shadow-sm transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span>Utama</span>
+                </a>
+
+                <a href="#sistem-utama" onclick="closeSidebarOnMobile()" class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sky-100/90 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+                    <span>Sistem Sekolah</span>
+                </a>
+
+                <a href="#statistik" onclick="closeSidebarOnMobile()" class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sky-100/90 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                    <span>Statistik</span>
+                </a>
+
+                <button onclick="openConfigModal(); closeSidebarOnMobile();" class="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sky-100/90 hover:bg-white/10 hover:text-white font-medium text-sm transition text-left">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span>Integrasi Pautan</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Bahagian Bawah Sidebar -->
+        <div class="p-5 border-t border-white/10 text-center lg:text-left space-y-3">
+            <!-- Butang Pasang PWA (Muncul apabila disokong pelayar) -->
+            <button id="pwa-install-btn" onclick="installPWA()" class="hidden w-full py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#0f2942] font-bold text-xs shadow-sm transition flex items-center justify-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                <span>Pasang App SMIDB</span>
+            </button>
+            <div>
+                <p class="text-xs italic font-semibold text-amber-300">Ilmu &bull; Amal &bull; Taqwa</p>
+                <p class="text-[11px] text-sky-200/70 mt-0.5">Sekolah Menengah Islam Darul Bayan</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ========================================================= -->
+    <!-- KANDUNGAN UTAMA (Kanan)                                   -->
+    <!-- ========================================================= -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <!-- Header Mudah Alih (Hanya kelihatan di Telefon & Tablet) -->
+        <header class="lg:hidden bg-[#0f2942] text-white px-4 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-md">
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 bg-white rounded-xl p-1 flex items-center justify-center overflow-hidden">
+                    <img src="https://iili.io/LXdAHYg8.jpg" alt="Logo SMIDB" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://placehold.co/60x60/0f2942/ffffff?text=SMIDB';">
+                </div>
+                <div>
+                    <h1 class="text-sm font-bold leading-tight">Portal Pengurusan Sekolah</h1>
+                    <p class="text-[10px] text-sky-200">SM Islam Darul Bayan</p>
+                </div>
+            </div>
+            <button onclick="toggleSidebar()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition" aria-label="Buka Menu">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+            </button>
+        </header>
+
+        <main id="utama" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-8">
+
+            <!-- ========================================================= -->
+            <!-- HERO BANNER                                               -->
+            <!-- ========================================================= -->
+            <section class="relative rounded-3xl overflow-hidden bg-gradient-to-r from-[#0a192f] via-[#112d4e] to-[#0a192f] text-white shadow-lg">
+                <!-- Gambar Bangunan Sekolah di Sebelah Kanan Banner -->
+                <div class="hidden md:block absolute inset-y-0 right-0 w-3/5 lg:w-[55%] overflow-hidden">
+                    <img src="https://iili.io/4eiWcJy3.jpg" alt="Bangunan SM Islam Darul Bayan" class="w-full h-full object-cover object-center" onerror="this.onerror=null; this.src='https://placehold.co/800x400/0f2942/ffffff?text=SM+Islam+Darul+Bayan';">
+                    <!-- Lapisan gradient supaya teks di kiri sentiasa jelas -->
+                    <div class="absolute inset-0 bg-gradient-to-r from-[#0a192f] via-[#0a192f]/60 to-transparent"></div>
+                </div>
+
+                <!-- Corak latar belakang lembut -->
+                <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 20px 20px;"></div>
+
+                <div class="relative p-6 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6 z-10">
+                    <div class="max-w-lg space-y-3">
+                        <p class="text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase text-amber-300">
+                            Sekolah Menengah Islam Darul Bayan
+                        </p>
+                        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight drop-shadow-sm">
+                            PORTAL PENGURUSAN SEKOLAH
+                        </h1>
+                        <p class="text-sm text-sky-100/90 leading-relaxed">
+                            Pusat Akses Digital Bersepadu. Akses kesemua 4 sistem utama pengurusan sekolah dengan pantas, mudah dan tersusun melalui satu portal.
+                        </p>
+                        <div class="pt-3 flex flex-wrap items-center gap-3">
+                            <a href="#sistem-utama" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#0f2942] font-bold text-sm shadow-sm transition">
+                                <span>Akses Sistem</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                            </a>
+                            <span id="current-date" class="inline-flex items-center px-4 py-2.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 text-xs font-medium text-sky-100"></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- BAHAGIAN SISTEM UTAMA (4 Kad Berwarna)                    -->
+            <!-- ========================================================= -->
+            <section id="sistem-utama" class="space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 tracking-tight">Sistem Utama</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Empat modul utama, satu pusat akses digital.</p>
+                    </div>
+                    <div class="relative w-full sm:w-64">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        <input type="text" id="search-input" onkeyup="filterSystems()" placeholder="Cari sistem..." class="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0f2942] focus:border-transparent transition">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+                    <!-- Kad 1: PBD -->
+                    <a id="card-pbd" data-name="pbd pentaksiran bilik darjah" href="https://sites.google.com/view/pbd-smidb/pbd-smidb" target="_blank" rel="noopener noreferrer" class="system-card flex flex-col justify-between bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg overflow-hidden p-5 group">
+                        <div>
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-purple-600 text-white flex items-center justify-center shadow-sm">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>
+                                </div>
+                                <span class="text-[11px] font-bold tracking-wider text-purple-600 bg-purple-50 px-2.5 py-1 rounded-full">01 / PBD</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 group-hover:text-purple-700 transition">PBD</h3>
+                        </div>
+                        <div class="mt-6">
+                            <span class="w-full inline-flex items-center justify-between px-4 py-2.5 rounded-xl bg-purple-600 group-hover:bg-purple-700 text-white text-xs font-bold transition shadow-sm">
+                                <span>Buka sistem</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                            </span>
+                        </div>
+                    </a>
+
+                    <!-- Kad 2: Analisis Peperiksaan -->
+                    <a id="card-peperiksaan" data-name="analisis peperiksaan exam" href="https://sites.google.com/view/analisispeperiksaansmidb/analisis-exam-smidb" target="_blank" rel="noopener noreferrer" class="system-card flex flex-col justify-between bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg overflow-hidden p-5 group">
+                        <div>
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                                </div>
+                                <span class="text-[11px] font-bold tracking-wider text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">02 / ANALISIS</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 group-hover:text-blue-700 transition">Analisis Peperiksaan</h3>
+                        </div>
+                        <div class="mt-6">
+                            <span class="w-full inline-flex items-center justify-between px-4 py-2.5 rounded-xl bg-blue-600 group-hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm">
+                                <span>Buka sistem</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                            </span>
+                        </div>
+                    </a>
+
+                    <!-- Kad 3: e-RPH -->
+                    <a id="card-erph" data-name="e-rph erph rancangan pengajaran harian" href="https://sites.google.com/view/e-rph-smidb/e-rph-smidb" target="_blank" rel="noopener noreferrer" class="system-card flex flex-col justify-between bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg overflow-hidden p-5 group">
+                        <div>
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                                </div>
+                                <span class="text-[11px] font-bold tracking-wider text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">03 / e-RPH</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 group-hover:text-emerald-700 transition">e-RPH</h3>
+                        </div>
+                        <div class="mt-6">
+                            <span class="w-full inline-flex items-center justify-between px-4 py-2.5 rounded-xl bg-emerald-600 group-hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
+                                <span>Buka sistem</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                            </span>
+                        </div>
+                    </a>
+
+                    <!-- Kad 4: Semakan Tugasan Murid -->
+                    <a id="card-tugasan" data-name="semakan tugasan murid kerja rumah" href="https://sites.google.com/view/semakan-tugasan-smidb/semakan-tugasan" target="_blank" rel="noopener noreferrer" class="system-card flex flex-col justify-between bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg overflow-hidden p-5 group">
+                        <div>
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-amber-600 text-white flex items-center justify-center shadow-sm">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                                </div>
+                                <span class="text-[11px] font-bold tracking-wider text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">04 / TUGASAN</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 group-hover:text-amber-700 transition">Semakan Tugasan Murid</h3>
+                        </div>
+                        <div class="mt-6">
+                            <span class="w-full inline-flex items-center justify-between px-4 py-2.5 rounded-xl bg-amber-600 group-hover:bg-amber-700 text-white text-xs font-bold transition shadow-sm">
+                                <span>Buka sistem</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                            </span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- BAHAGIAN STATISTIK RINGKAS                                -->
+            <!-- ========================================================= -->
+            <section id="statistik" class="space-y-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 tracking-tight">Ringkasan Portal</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Status semasa integrasi sistem digital SMIDB.</p>
+                </div>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+                        </div>
+                        <div>
+                            <p class="text-xl font-extrabold text-slate-900 leading-none">4</p>
+                            <p class="text-xs text-slate-500 mt-1">Sistem Utama</p>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        </div>
+                        <div>
+                            <p class="text-xl font-extrabold text-slate-900 leading-none">100%</p>
+                            <p class="text-xs text-slate-500 mt-1">Pautan Aktif</p>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+                        </div>
+                        <div>
+                            <p class="text-xl font-extrabold text-slate-900 leading-none">Responsif</p>
+                            <p class="text-xs text-slate-500 mt-1">Telefon &amp; PC</p>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        </div>
+                        <div>
+                            <p class="text-xl font-extrabold text-slate-900 leading-none">2027</p>
+                            <p class="text-xs text-slate-500 mt-1">Sesi Semasa</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-white border-t border-slate-200 mt-auto">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500">
+                <p class="font-medium text-slate-600">&copy; 2027 Sekolah Menengah Islam Darul Bayan (SMIDB)</p>
+                <p>Portal Pengurusan Sekolah Bersepadu</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modal Integrasi Pautan Sistem -->
+    <div id="config-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+                <h3 class="font-bold text-slate-900">Kemaskini Pautan Sistem</h3>
+                <button onclick="closeConfigModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-xs sm:text-sm text-slate-600">Anda boleh menukar pautan bagi mana-mana 4 sistem di bawah. Tetapan akan disimpan dalam pelayar anda.</p>
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">1. Pautan URL PBD</label>
+                        <input type="url" id="url-pbd" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0f2942]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">2. Pautan URL Analisis Peperiksaan</label>
+                        <input type="url" id="url-peperiksaan" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0f2942]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">3. Pautan URL e-RPH</label>
+                        <input type="url" id="url-erph" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0f2942]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">4. Pautan URL Semakan Tugasan Murid</label>
+                        <input type="url" id="url-tugasan" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0f2942]">
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+                <button onclick="closeConfigModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-200 rounded-xl transition">Batal</button>
+                <button onclick="saveAllUrls()" class="px-4 py-2 text-sm font-semibold bg-[#0f2942] hover:bg-[#163a5c] text-white rounded-xl transition shadow-sm">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifikasi -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+        <div class="bg-[#0f2942] text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium">
+            <span id="toast-message"></span>
+        </div>
+    </div>
+
+    <script>
+        // Pembolehubah untuk pemasangan PWA
+        let deferredPrompt = null;
+
+        // Tangkap acara beforeinstallprompt untuk memaparkan butang "Pasang App SMIDB"
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            const installBtn = document.getElementById('pwa-install-btn');
+            if (installBtn) installBtn.classList.remove('hidden');
+        });
+
+        // Fungsi untuk memulakan pemasangan PWA
+        async function installPWA() {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+                showToast('Aplikasi Portal SMIDB sedang dipasang!');
+            }
+            deferredPrompt = null;
+            const installBtn = document.getElementById('pwa-install-btn');
+            if (installBtn) installBtn.classList.add('hidden');
+        }
+
+        // Kata laluan lalai untuk akses portal (boleh ditukar mengikut keperluan)
+        const PORTAL_PASSWORD = 'SMIDB2027';
+
+        // Semak kata laluan apabila borang dihantar
+        function checkPassword(event) {
+            event.preventDefault();
+            const input = document.getElementById('portal-password');
+            const errorMsg = document.getElementById('login-error');
+            const loginScreen = document.getElementById('login-screen');
+
+            if (input.value === PORTAL_PASSWORD) {
+                errorMsg.classList.add('hidden');
+                sessionStorage.setItem('smidb_authenticated', 'true');
+                loginScreen.classList.add('hidden');
+                input.value = '';
+                showToast('Selamat datang ke Portal SMIDB!');
+            } else {
+                errorMsg.classList.remove('hidden');
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        // Pautan lalai bagi setiap sistem
+        const defaultUrls = {
+            pbd: 'https://sites.google.com/view/pbd-smidb/pbd-smidb',
+            peperiksaan: 'https://sites.google.com/view/analisispeperiksaansmidb/analisis-exam-smidb',
+            erph: 'https://sites.google.com/view/e-rph-smidb/e-rph-smidb',
+            tugasan: 'https://sites.google.com/view/semakan-tugasan-smidb/semakan-tugasan'
+        };
+        const keys = ['pbd', 'peperiksaan', 'erph', 'tugasan'];
+
+        // Papar tarikh semasa dalam format Bahasa Melayu
+        const dateEl = document.getElementById('current-date');
+        if (dateEl) {
+            dateEl.textContent = new Date().toLocaleDateString('ms-MY', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+        }
+
+        // Kawalan Sidebar untuk Telefon & Tablet
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        function closeSidebarOnMobile() {
+            if (window.innerWidth < 1024) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+                document.getElementById('sidebar-overlay').classList.add('hidden');
+            }
+        }
+
+        // Carian sistem secara langsung
+        function filterSystems() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            keys.forEach(k => {
+                const card = document.getElementById(`card-${k}`);
+                if (!card) return;
+                const name = card.getAttribute('data-name') || '';
+                card.style.display = name.includes(query) ? 'flex' : 'none';
+            });
+        }
+
+        // Buka & tutup Modal Integrasi Pautan
+        function openConfigModal() {
+            try {
+                keys.forEach(k => {
+                    document.getElementById(`url-${k}`).value = localStorage.getItem(`sistem_url_${k}`) || defaultUrls[k];
+                });
+                document.getElementById('config-modal').classList.remove('hidden');
+            } catch (e) {
+                console.error('Ralat membuka modal konfigurasi:', e);
+            }
+        }
+
+        function closeConfigModal() {
+            document.getElementById('config-modal').classList.add('hidden');
+        }
+
+        // Simpan semua pautan ke localStorage
+        function saveAllUrls() {
+            try {
+                keys.forEach(k => {
+                    const val = document.getElementById(`url-${k}`).value.trim() || defaultUrls[k];
+                    localStorage.setItem(`sistem_url_${k}`, val);
+                    const card = document.getElementById(`card-${k}`);
+                    if (card) card.href = val;
+                });
+                closeConfigModal();
+                showToast('Pautan sistem berjaya dikemas kini!');
+            } catch (e) {
+                showToast('Gagal menyimpan pautan. Sila cuba lagi.');
+                console.error('Ralat menyimpan pautan:', e);
+            }
+        }
+
+        // Papar toast notifikasi
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.remove('translate-y-2', 'opacity-0'), 10);
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.classList.add('hidden'), 300);
+            }, 3000);
+        }
+
+        // Jalankan tetapan awal apabila halaman selesai dimuatkan
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                // Jana Manifest PWA secara dinamik menggunakan Lencana Sekolah
+                const manifestData = {
+                    name: 'Portal Pengurusan Sekolah - SMIDB',
+                    short_name: 'Portal SMIDB',
+                    description: 'Pusat Akses Digital Bersepadu Sekolah Menengah Islam Darul Bayan',
+                    start_url: window.location.href,
+                    display: 'standalone',
+                    orientation: 'portrait',
+                    background_color: '#0f2942',
+                    theme_color: '#0f2942',
+                    icons: [
+                        {
+                            src: 'https://iili.io/LXdAHYg8.jpg',
+                            sizes: '192x192',
+                            type: 'image/jpeg',
+                            purpose: 'any maskable'
+                        },
+                        {
+                            src: 'https://iili.io/LXdAHYg8.jpg',
+                            sizes: '512x512',
+                            type: 'image/jpeg',
+                            purpose: 'any maskable'
+                        }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+                const manifestEl = document.getElementById('pwa-manifest');
+                if (manifestEl) {
+                    manifestEl.setAttribute('href', URL.createObjectURL(manifestBlob));
+                }
+
+                // Daftar Service Worker asas secara dinamik untuk sokongan PWA
+                if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+                    const swCode = `
+                        self.addEventListener('install', (e) => self.skipWaiting());
+                        self.addEventListener('activate', (e) => self.clients.claim());
+                        self.addEventListener('fetch', (e) => {});
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(err => {
+                        console.log('Service Worker tidak dapat didaftarkan:', err);
+                    });
+                }
+
+                // Semak jika pengguna sudah log masuk dalam sesi ini
+                if (sessionStorage.getItem('smidb_authenticated') === 'true') {
+                    const loginScreen = document.getElementById('login-screen');
+                    if (loginScreen) loginScreen.classList.add('hidden');
+                }
+
+                keys.forEach(k => {
+                    const saved = localStorage.getItem(`sistem_url_${k}`);
+                    if (saved) {
+                        const card = document.getElementById(`card-${k}`);
+                        if (card) card.href = saved;
+                    }
+                });
+            } catch (e) {
+                console.error('Ralat memuatkan pautan dari localStorage:', e);
+            }
+        });
+    </script>
+</body>
+</html>
